@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>TNAU Bioinformatics CGPA Calculator</title>
+
+<style>
+body {
+    font-family: 'Segoe UI';
+    background: linear-gradient(120deg, #667eea, #764ba2);
+    margin: 0;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: white;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+.semester {
+    background: white;
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.course {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+    align-items: center;
+}
+
+.course span {
+    width: 70%;
+}
+
+.credit {
+    font-size: 12px;
+    color: gray;
+}
+
+input {
+    width: 70px;
+    padding: 5px;
+}
+
+.gpa {
+    margin-top: 10px;
+    font-weight: bold;
+    color: green;
+}
+
+button {
+    display: block;
+    margin: 30px auto;
+    padding: 12px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    background: #28a745;
+    color: white;
+}
+
+.result {
+    text-align: center;
+    font-size: 24px;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>TNAU Bioinformatics CGPA Calculator</h1>
+<div class="container" id="container"></div>
+<button onclick="calculate()">Calculate CGPA</button>
+<div class="result" id="cgpa"></div>
+
+<script>
+
+// FORMAT: [Course Name, Credit]
+const semesters = [
+
+[
+["COM 132 Programming in C",2+1],
+["COM 133 Operating System",2+1],
+["MAT 111 Elementary Mathematics",1+1],
+["BTB 101 Introduction to Biotechnology",2+1],
+["BTB 102 Cell Biology",1+1],
+["PBG 111 Basic Genetics",2+1],
+["AGR 114 Crop Production Technology",1+1],
+["ENS 101 Environmental Science and Disaster management",2+1],
+["ENG 101 English",1+1],
+["Physical Education",1],
+["Yoga",1],
+["NSS/NCC",1]
+],
+
+[
+["BIF 101 Introductory Bioinformatics",1+1],
+["BIF 102 Biological Databases",1+1],
+["BTB 103 Molecular Biology",2+1],
+["COM 134 Data Structures",2+1],
+["PHY 102 Biophysics",1+1],
+["CRP 111 Plant Physiology",2+1],
+["AGM 111 Microbiology",2+1],
+["BIC 102 Biochemistry",2+1],
+["NSS/NCC",1],
+["Physical Education",1]
+],
+
+[
+["BIF 201 Macromolecular Structures",2+0],
+["BTB 201 Recombinant DNA Technology",2+1],
+["COM 231 DBMS",2+1],
+["COM 233 Computer Networks",2+1],
+["COM 234 R Programming",2+1],
+["PBG 212 Cytogenetics",1+1],
+["AGM 211 Microbial Genetics",1+1],
+["AEN 221 Entomology",2+1],
+["PAT 251 Plant Pathology",2+1],
+["NSS/NCC",1],
+["Physical Education",1]
+],
+
+[
+["BIF 202 Methods in Bioinformatics",2+0],
+["BTB 207 Immunology",2+1],
+["COM 235 Web Technology",2+1],
+["COM 236 Data Mining",2+1],
+["COM 238 Java Programming",2+1],
+["STA 201 Statistical Methods",1+1],
+["PBG 213 Plant Breeding",2+1],
+["AEX 201 Communication Skills",1+1],
+["AEC 202 Economics",2+1],
+["NST 201 Nanotechnology",1+0],
+["NSS/NCC",1],
+["Physical Education",1]
+],
+
+[
+["BIF 301 Sequence Analysis Lab",0+2],
+["BIF 302 Molecular Modeling",1+1],
+["BIF 303 Genome Sequencing",2+1],
+["BTB 301 Marker Technology",2+1],
+["BTB 302 Genomics & Proteomics",1+1],
+["BTB 303 Molecular Ecology",1+1],
+["BIC 301 Enzymology",2+1],
+["STA 322 Probability",2+1],
+["COM 334 Python Programming",2+1],
+["ARM 301 Entrepreneurship",1+1],
+["NCC",1]
+],
+
+[
+["BIF 305 Phylogenetic Analysis",1+1],
+["BIF 306 Cheminformatics",2+1],
+["BIF 307 Metabolomics",2+1],
+["BIF 308 Pharmacogenomics",2+1],
+["COM 335 AI & ML",2+1],
+["COM 337 Big Data",2+1],
+["TIP 351 IPR",1],
+["Elective",2+1],
+["NCC",1]
+],
+
+[
+["BIF 401 Student READY Training",20],
+["BIF 402 Educational Tour",2]
+],
+
+[
+["BIF 403 Project Work",10],
+["Entrepreneurship Training",10]
+]
+
+];
+
+const container = document.getElementById("container");
+
+semesters.forEach((sem, i) => {
+    let div = document.createElement("div");
+    div.className = "semester";
+
+    let html = `<h2>Semester ${i+1}</h2>`;
+
+    sem.forEach(course => {
+        html += `
+        <div class="course">
+            <span>${course[0]} <div class="credit">Credits: ${course[1]}</div></span>
+            <input type="number" class="sem${i}">
+        </div>`;
+    });
+
+    html += `<div class="gpa" id="gpa${i}">GPA: -</div>`;
+    div.innerHTML = html;
+    container.appendChild(div);
+});
+
+function calculate() {
+
+    let totalPoints = 0;
+    let totalCredits = 0;
+
+    semesters.forEach((sem, i) => {
+        let inputs = document.querySelectorAll(".sem"+i);
+        let semPoints = 0;
+        let semCredits = 0;
+
+        inputs.forEach((input, index) => {
+            let grade = parseFloat(input.value);
+            let credit = sem[index][1];
+
+            if(!isNaN(grade)) {
+                semPoints += grade * credit;
+                semCredits += credit;
+            }
+        });
+
+        let gpa = semCredits ? (semPoints/semCredits).toFixed(2) : 0;
+        document.getElementById("gpa"+i).innerText = "GPA: " + gpa;
+
+        totalPoints += semPoints;
+        totalCredits += semCredits;
+    });
+
+    let cgpa = (totalPoints/totalCredits).toFixed(2);
+    document.getElementById("cgpa").innerText = "Overall CGPA: " + cgpa;
+}
+
+</script>
+
+</body>
+</html>
